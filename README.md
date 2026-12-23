@@ -1,17 +1,25 @@
-# BOOBS (Balanced Overhaul Of Bullet Spawns)
+# Loose Brass — SPT 4.1
 
 > [!NOTE]
-> Built on **Jehree's** original [BOOBS](https://github.com/Jehree/SPT-BOOBS) (`v3.2.1`, [Forge #981](https://sp-mod.com/mod/981/balanced-overhaul-of-bullet-spawns-boobs)). All credit for the original mod, curated ammo box catalog, and `Classic` preset weights goes to Jehree; this SPT 4.1 (`.NET 10`) port is maintained by **TerribleTurtle**.
+> Built on **Jehree's** original MIT-licensed [BOOBS (Balanced Overhaul Of Bullet Spawns)](https://github.com/Jehree/SPT-BOOBS) (`v3.2.1`, [Forge #981](https://sp-mod.com/mod/981/balanced-overhaul-of-bullet-spawns-boobs)), published as a standalone continuation for SPT 4.1 and 5.0 with Jehree's permission. Credit for the original mod, 173-pack base catalog, and `Classic` preset weights goes to Jehree; Loose Brass is maintained by **TerribleTurtle** ([Forge #3686](https://sp-mod.com/mod/3686/loose-brass)).
 
-BOOBS overhauls world loose-loot ammo spawns in SPT 4.1.x. Instead of seeing the same handful of vanilla packs every raid, ammo box spots draw from balanced custom boxes across every playable caliber, plus grenades, 40mm UGL shells, and signal flares. Static containers, bot loadouts, traders, quests, and hideout crafts stay untouched.
+Loose Brass is a server-only Single Player Tarkov (SPT) mod that replaces repetitive loose ammo spawns in raid on SPT `4.1.x`. Instead of finding the same handful of vanilla boxes every raid, loose ammo spots pull from boxed ammo packs across every playable caliber, plus grenades, 40mm UGL shells, and signal flares. Static containers, bot loadouts, traders, quests, and hideout crafts stay untouched.
+
+## Downloads by SPT version
+
+| Your SPT Version | Release to Download | Notes |
+| :--- | :--- | :--- |
+| **SPT `5.0.x`** | [**`2.0.0`**](https://github.com/TerribleTurtle/loose-brass/releases/tag/2.0.0) | `.NET 10`, includes Server Information Center web UI (`/loose-brass`) & live reload |
+| **SPT `4.1.x`** | [**`1.0.0`**](https://github.com/TerribleTurtle/loose-brass/releases/tag/1.0.0) | `.NET 10`, SPT `4.1.x` build (`2.0.0` will not load on `4.1.x`) |
+| **SPT `4.0`** | [Jehree's `v3.2.1`](https://sp-mod.com/mod/981/balanced-overhaul-of-bullet-spawns-boobs) | Original BOOBS SPT `4.0` release on Forge |
 
 ## What it does
 
-- **Save-file safe from v3.2.1:** Keeps all 173 of Jehree's original box IDs and registers custom box templates even when `enabled` or `enableAutoDiscovery` is `false`. Disabling the mod mid-wipe won't break BOOBS boxes sitting in your stash.
-- **Vanilla box models and clear labels:** Boxes inherit matching vanilla ammo pack models and grid sizes (no stretched icons), with EFT-style round counts in English (`{bullet} ammo pack ({count} pcs)`), clean `{bullet} ({count})` names in other languages, and distinct short tags like `.50 AE` vs `.50 BMG`.
-- **Automatic support for new and modded ammo:** Playable calibers, shotgun shells, grenades, 40mm UGL shells, and signal flares from SPT updates or weapon mods are picked up automatically with stable IDs and stat-based rarity tiers. Shrapnel, mounted weapons, airsoft BBs, and unfireable items are skipped.
-- **Solo and FIKA level progression:** On level-scaled presets, AP ammo and high-tier ordnance open up as your PMC (or active FIKA squad) levels up. Set `"preset"` to `"Classic"` anytime for Jehree's flat v3.2.1 feel.
-- **Keeps key spots, gun racks, and mixed loot safe:** Keycards, keys, containers, and gun racks stay untouched. Mixed spots keep their full share of non-ammo barter and med loot, and custom cardboard boxes sell to traders without cluttering the Flea Market (unpacked rounds still trade normally).
+- **173 curated ammo packs with deterministic save-safe IDs:** Ships 173 curated packs across 25 calibers using deterministic IDs shared bit-for-bit with Loose Brass `2.0.0` (SPT 5.0). Pack templates stay registered even when `enabled` or `enableAutoDiscovery` is `false`, so disabling the mod mid-wipe won't break Loose Brass packs sitting in your stash.
+- **Vanilla box models and clear labels:** Packs reuse matching vanilla ammo pack models and grid sizes (no stretched icons), with EFT-style round counts in English (`5.45x39mm BS ammo pack (30 pcs)`), clean `{bullet} ({count})` names in other languages, and distinct short tags like `.50 AE` vs `.50 BMG`.
+- **Automatic support for new and modded ammo:** Playable calibers, shotgun shells, grenades, 40mm UGL shells, and signal flares from SPT updates or weapon mods are picked up automatically with stable deterministic IDs and stat-based rarity tiers. Shrapnel, mounted weapons, airsoft BBs, and unfireable items are skipped.
+- **Solo and FIKA level progression:** On level-scaled presets, AP ammo and high-tier ordnance open up as your PMC (or active FIKA squad) levels up. Set `"preset"` to `"Classic"` anytime for Jehree's flat `v3.2.1` weights.
+- **Keeps key spots, gun racks, and mixed loot safe:** Keycards, keys, containers, and gun racks stay untouched. Mixed spots keep their full share of non-ammo barter and med loot, and generated ammo packs sell to traders without cluttering the Flea Market (unpacked rounds still trade normally).
 
 ## Pick a preset
 
@@ -19,25 +27,28 @@ BOOBS overhauls world loose-loot ammo spawns in SPT 4.1.x. Instead of seeing the
 
 | Preset | Base Spawn Mult | Level Scaling | Curve (min / full / max) | Feel |
 | :--- | :---: | :---: | :---: | :--- |
-| `Classic` | 1.0x | Off *(opt-in)* | Static *(1 / 24 / 42 if on)* | Jehree's v3.2.1 flat weights (set `enableLevelScaling: true` to add progression) |
-| `Hardcore` | 0.75x | On | 1 / 30 / 48 | Scarcer boxes, tighter early AP limits, slower late-wipe ramp |
+| `Classic` | 1.0x | Off *(opt-in)* | Static *(1 / 24 / 42 if on)* | Jehree's `v3.2.1` flat weights (set `enableLevelScaling: true` to add progression) |
+| `Hardcore` | 0.75x | On | 1 / 30 / 48 | Scarcer packs, tighter early AP limits, slower late-wipe ramp |
 | **`Balanced`** *(default)* | 1.0x | On | 1 / 24 / 42 | Early flesh and mid-tier ammo that opens into late-wipe AP |
-| `Abundant` | 1.4x | On | 1 / 18 / 36 | More frequent boxes with higher AP and ordnance odds |
+| `Abundant` | 1.4x | On | 1 / 18 / 36 | More frequent packs with higher AP and ordnance odds |
 | `Custom` | Custom | Custom | Configurable | Full control via the `custom` block in `config.jsonc` |
 
 ## Install
 
 1. Stop your SPT server.
-2. Extract `BOOBS-4.0.0.zip` into your SPT root folder (the folder with `EscapeFromTarkov.exe` and `SPT_Runtime/`) so the mod lands at `SPT_Runtime/user/mods/BOOBS/`.
-3. Check that all 7 files (`BOOBS.dll`, `LICENSE.txt`, `config.jsonc`, `data/ammo_catalog.jsonc`, `schemas/config.schema.json`, `schemas/config.user.schema.json`, and `schemas/ammo_catalog.schema.json`) are in that folder.
-4. Start the server and look for `[BOOBS] Ready v4.0.0 (...)` in the console (it prints active box/ordnance counts and any non-default overrides).
+2. Extract `LooseBrass-1.0.0.zip` into your SPT root folder (the folder with `EscapeFromTarkov.exe` and `SPT_Runtime/`) so the mod lands at `SPT_Runtime/user/mods/LooseBrass/`.
+3. Check that all 7 files (`LooseBrass.dll`, `LICENSE.txt`, `config.jsonc`, `data/ammo_catalog.jsonc`, `schemas/config.schema.json`, `schemas/config.user.schema.json`, and `schemas/ammo_catalog.schema.json`) are in that folder.
+4. Start the server and look for `[LooseBrass] Ready v1.0.0 (...)` in the console (it prints active box/ordnance counts and any non-default overrides).
+
+> [!WARNING]
+> **Upgrading from legacy BOOBS?** Loose Brass uses its own standalone GUID (`com.terribleturtle.loose-brass`) and freshly minted deterministic item IDs. Remove any old `SPT_Runtime/user/mods/BOOBS/` folder (and unpack or sell legacy BOOBS packs in your stash) before installing Loose Brass mid-wipe.
 
 > [!NOTE]
-> FIKA Co-op: Install on the SPT server host only. Clients and Headless machines don't need BOOBS.
+> **FIKA Co-op:** Install on the SPT server host only. Clients and Headless machines don't need Loose Brass.
 
 ## Tweaking config (`config.user.jsonc`)
 
-Updates overwrite `config.jsonc`. On first start, BOOBS generates a commented `config.user.jsonc` next to it that updates never touch. Remove the leading `//` on any line you want to override and restart the server:
+Updates overwrite `config.jsonc`. On first start, Loose Brass generates a commented `config.user.jsonc` next to it that updates never touch. Remove the leading `//` on any line you want to override and restart the server:
 
 ```jsonc
 {
@@ -61,7 +72,7 @@ Updates overwrite `config.jsonc`. On first start, BOOBS generates a commented `c
     "Grenades": 0.75
   },
 
-  // Optional per-item multipliers, exclusions, or explicit opt-ins (24-hex item ID for a bullet, ordnance/flare, or BOOBS box)
+  // Optional per-item multipliers, exclusions, or explicit opt-ins (24-hex item ID for a bullet, ordnance/flare, or Loose Brass box)
   "itemMultipliers": {},
   "excludedItems": [],
   "includedItems": []
@@ -77,26 +88,30 @@ Updates overwrite `config.jsonc`. On first start, BOOBS generates a commented `c
 
 - **Loot and Flea mods:** Tested alongside `SVM`, `Lots of Loot Redux`, `Custom Loot Pool`, `Ultimate Loot Editor`, and `Live Flea Prices`.
 - **Custom weapons, ammo, ordnance, and maps:** Picks up playable ammo and ordnance from packs like `WTT-CommonLib`, `Lots of Ammo`, `Make Shotguns Great Again`, `WTT-Legends`, `9x39 Pack`, `CSGas`, `AmmoStats`, and `Lotus` (including rounds whose weapon filters are wired at `PostLoad`), and runs cleanly with `SPT-MapVariants`.
-- **AI and ballistics mods:** Tested with `SAIN`, `QuestingBots`, `LootingBots`, `MoreBotsAPI`, `ProgressiveBotSystem`, `HardcoreLoot`, and `P.L.A.T.E.`. If a realism or ballistics mod changes bullet stats, BOOBS re-tiers affected rounds automatically (except on `Classic`, which keeps Jehree's static tiers).
-- **FIKA Co-op (`2.4.x`):** Scales loot to your active human PMC squad average and ignores Headless host profiles.
-- **Disabling mid-wipe:** Set `"enabled": false` to stop all loot changes (or `"enableAutoDiscovery": false` to stop spawning uncurated modded ammo) while keeping existing stash boxes working.
+- **AI and ballistics mods:** Tested with `SAIN`, `QuestingBots`, `LootingBots`, `MoreBotsAPI`, `ProgressiveBotSystem`, `HardcoreLoot`, and `P.L.A.T.E.`. If a realism or ballistics mod changes bullet stats, Loose Brass re-tiers affected rounds automatically (except on `Classic`, which keeps static tiers).
+- **FIKA Co-op:** Scales loot to your active human PMC squad average and ignores Headless host profiles.
+- **Disabling mid-wipe:** Set `"enabled": false` to stop all loot changes (or `"enableAutoDiscovery": false` to stop spawning uncurated modded ammo) while keeping existing stash packs working.
 
 <details>
 <summary>Technical compatibility notes (FIKA squad timing, loose containers, and ballistics)</summary>
 
 - **FIKA Raid 1 vs. map transits:** On P2P-hosted FIKA sessions, Raid 1 scales to the host's PMC level because FIKA generates initial map loot when the lobby is created before guests join. Subsequent map transits average the full joined human squad. Headless-hosted Raid 1 falls back to logged-in human sessions rather than the level-1 Headless profile.
-- **Loose containers:** BOOBS only edits world loose-loot spawnpoints. Mods that populate loose backpacks or ammo cases from the global item database (such as `Lots of Loot Redux`) can still roll filled BOOBS boxes naturally while custom boxes remain excluded from the Flea Market.
-- **Late modded ammo and ballistics:** BOOBS runs a second discovery pass right before profile load (pre-registering dormant save-safe box templates for priced modded ammo), then promotes weapon-wired rounds and refreshes stat tiers at `PostLoad + 100,000` (`1,100,000`) after frameworks like `WTT-CommonLib` and ballistics overhauls like `P.L.A.T.E.` finish editing filters and bullet stats. Rounds with no compatible gun installed stay dormant and never spawn.
+- **Loose containers:** Loose Brass only edits world loose-loot spawnpoints. Mods that populate loose backpacks or ammo cases from the global item database (such as `Lots of Loot Redux`) can still roll filled Loose Brass packs naturally while generated packs remain excluded from the Flea Market.
+- **Late modded ammo and ballistics:** Loose Brass runs a second discovery pass right before profile load (pre-registering dormant save-safe pack templates for priced modded ammo), then promotes weapon-wired rounds and refreshes stat tiers at `PostLoad + 100,000` (`1,100,000`) after frameworks like `WTT-CommonLib` and ballistics overhauls like `P.L.A.T.E.` finish editing filters and bullet stats. Rounds with no compatible gun installed stay dormant and never spawn.
 
 </details>
 
+## How this is built
+
+AI writes the code; I handle the design, testing, and maintenance.
+
 ## Credits, license, and deeper docs
 
-- Jehree: original creator of BOOBS (SPT 3.11 and 4.0), curated boxes catalog, preserved item IDs, and `Classic` preset weights.
-- TerribleTurtle: SPT 4.1 (`.NET 10`) port, modded ammo auto-discovery, and level-scaling presets.
+- Jehree: original creator of BOOBS (SPT 3.11 and 4.0), 173-pack base catalog, and `Classic` preset weights.
+- TerribleTurtle: standalone Loose Brass continuation for SPT 4.1 & 5.0 (`.NET 10`), modded ammo auto-discovery, and level-scaling presets.
 
 Licensed under MIT. See [LICENSE.txt](LICENSE.txt).
 
 - [How It Works & Math Reference](docs/how-it-works.md): preset matrix, box and ordnance weight math, mixed-spot probability table, modded ammo discovery rules, and FIKA level tracking.
 - [Building, Testing & Releasing](CONTRIBUTING.md): `.NET 10` build and test commands, live `SPT_Data` parity checks, and release automation.
-- [Report a Bug](https://github.com/TerribleTurtle/SPT-BOOBS/issues/new?template=bug_report.yml): open an issue with your SPT version, active preset, and `[BOOBS]` server console log.
+- [Report a Bug](https://github.com/TerribleTurtle/loose-brass/issues/new?template=bug_report.yml): open an issue with your SPT version, active preset, and `[LooseBrass]` server console log.

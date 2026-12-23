@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/TerribleTurtle/spt-boobs/main/schemas/config.schema.json",
-  "title": "BOOBS Configuration Schema (v1)",
-  "description": "Configuration schema for BOOBS (Balanced Overhaul Of Bullet Spawns) v4.0.0+ (configVersion 1).",
+  "$id": "https://raw.githubusercontent.com/TerribleTurtle/loose-brass/main/schemas/config.schema.json",
+  "title": "Loose Brass Configuration Schema (v1)",
+  "description": "Configuration schema for Loose Brass v1.0.0+ (configVersion 1).",
   "type": "object",
   "required": [
     "configVersion",
@@ -22,7 +22,7 @@
     "enabled": {
       "type": "boolean",
       "default": true,
-      "description": "Master switch. When false, BOOBS skips LooseLoot modification while still registering custom ammo boxes so existing profiles remain save-safe."
+      "description": "Master switch. When false, Loose Brass skips LooseLoot modification while still registering custom ammo boxes so existing profiles remain save-safe."
     },
     "preset": {
       "type": "string",
@@ -45,17 +45,17 @@
     "enableGrenades": {
       "type": "boolean",
       "default": true,
-      "description": "Include throwable grenades in the BOOBS ammo-spawn pool."
+      "description": "Include throwable grenades in the Loose Brass ammo-spawn pool."
     },
     "enableUglShells": {
       "type": "boolean",
       "default": true,
-      "description": "Include 40mm underbarrel/launcher shells in the BOOBS ammo-spawn pool."
+      "description": "Include 40mm underbarrel/launcher shells in the Loose Brass ammo-spawn pool."
     },
     "enableFlares": {
       "type": "boolean",
       "default": true,
-      "description": "Include 26x75mm flare cartridges and handheld RSP-30/ROP-30 signal flares in the BOOBS ammo-spawn pool."
+      "description": "Include 26x75mm flare cartridges and handheld RSP-30/ROP-30 signal flares in the Loose Brass ammo-spawn pool."
     },
     "enableAutoDiscovery": {
       "type": "boolean",
@@ -345,7 +345,7 @@
       ],
       "default": [],
       "uniqueItems": true,
-      "description": "24-hex item IDs (MongoIDs) for bullets, ordnance & flares, or custom boxes excluded from BOOBS world loose loot pools across all presets.",
+      "description": "24-hex item IDs (MongoIDs) for bullets, ordnance & flares, or custom boxes excluded from Loose Brass world loose loot pools across all presets.",
       "items": {
         "$ref": "#/$defs/mongoId"
       }
@@ -368,7 +368,7 @@
         "null"
       ],
       "uniqueItems": true,
-      "description": "Baseclass or item template 24-hex item IDs (MongoIDs) that protect a world loose-loot spawnpoint from being overwritten by BOOBS (defaults to Keycard, KeyMechanical, SimpleContainer, LockableContainer when omitted or null in config.jsonc; arrays in config.user.jsonc union-merge with base protections, while null in config.user.jsonc clears the blacklist).",
+      "description": "Baseclass or item template 24-hex item IDs (MongoIDs) that protect a world loose-loot spawnpoint from being overwritten by Loose Brass (defaults to Keycard, KeyMechanical, SimpleContainer, LockableContainer when omitted or null in config.jsonc; arrays in config.user.jsonc union-merge with base protections, while null in config.user.jsonc clears the blacklist).",
       "items": {
         "$ref": "#/$defs/mongoId"
       }
