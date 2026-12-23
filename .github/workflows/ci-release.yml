@@ -4,12 +4,14 @@ on:
   push:
     branches:
       - main
+      - release/spt-4.1
     tags:
       - "[0-9]+.[0-9]+.[0-9]*"
       - "v[0-9]+.[0-9]+.[0-9]*"
   pull_request:
     branches:
       - main
+      - release/spt-4.1
   workflow_dispatch:
     inputs:
       overwrite:
@@ -19,8 +21,8 @@ on:
         type: boolean
 
 concurrency:
-  group: ci-release-${{ ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || startsWith(github.ref, 'refs/tags/')) && 'release' || github.ref }}
-  cancel-in-progress: ${{ !(github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') && !startsWith(github.ref, 'refs/tags/') }}
+  group: ci-release-${{ ((github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release/spt-4.1')) || startsWith(github.ref, 'refs/tags/')) && 'release' || github.ref }}
+  cancel-in-progress: ${{ !(github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release/spt-4.1')) && !startsWith(github.ref, 'refs/tags/') }}
 
 permissions:
   contents: read
@@ -92,7 +94,7 @@ jobs:
           SPT_DATA_PATH: ""
         run: |
           $ErrorActionPreference = "Stop"
-          $isReleaseTrigger = ($env:GITHUB_EVENT_NAME -eq "workflow_dispatch" -and $env:GITHUB_REF -eq "refs/heads/main") -or
+          $isReleaseTrigger = ($env:GITHUB_EVENT_NAME -eq "workflow_dispatch" -and ($env:GITHUB_REF -eq "refs/heads/main" -or $env:GITHUB_REF -eq "refs/heads/release/spt-4.1")) -or
                               ($env:GITHUB_EVENT_NAME -eq "push" -and $env:GITHUB_REF.StartsWith("refs/tags/"))
 
           if ($env:GITHUB_EVENT_NAME -eq "push" -and $env:GITHUB_REF.StartsWith("refs/tags/")) {
@@ -102,19 +104,19 @@ jobs:
               ./release.ps1 -PackageOnly
           }
 
-          [xml]$project = Get-Content -LiteralPath "./BOOBS/BOOBS.csproj" -Raw -Encoding UTF8
+          [xml]$project = Get-Content -LiteralPath "./LooseBrass/LooseBrass.csproj" -Raw -Encoding UTF8
           $version = $project.SelectSingleNode("/Project/PropertyGroup/Version").InnerText.Trim()
-          $zipName = "BOOBS-$version.zip"
+          $zipName = "LooseBrass-$version.zip"
 
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "zip_name=$zipName" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
           if (-not $isReleaseTrigger) {
-              Remove-Item -Path "BOOBS-*.zip" -Force
+              Remove-Item -Path "LooseBrass-*.zip" -Force
           }
 
       - name: Upload Verified Release Package
-        if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/'))
+        if: (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release/spt-4.1')) || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/'))
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-package
@@ -125,7 +127,7 @@ jobs:
   release:
     name: Publish Verified Release
     needs: build-and-test
-    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/'))
+    if: (github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/release/spt-4.1')) || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/'))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:
@@ -181,7 +183,7 @@ jobs:
               throw "gh api repos/$Repository/releases/tags/$encodedTag failed (exit $exitCode): $($output.Trim())"
           }
 
-          $csprojPath = "./BOOBS/BOOBS.csproj"
+          $csprojPath = "./LooseBrass/LooseBrass.csproj"
           [xml]$project = Get-Content -LiteralPath $csprojPath -Raw -Encoding UTF8
           $versionNode = $project.SelectSingleNode("/Project/PropertyGroup/Version")
           $version = if ($null -ne $versionNode) { $versionNode.InnerText.Trim() } else { "" }
@@ -199,7 +201,7 @@ jobs:
               $releaseTag = $version
           }
 
-          $expectedZipName = "BOOBS-$version.zip"
+          $expectedZipName = "LooseBrass-$version.zip"
           if ($env:ZIP_NAME -cne $expectedZipName) {
               throw "Artifact zip name '$($env:ZIP_NAME)' does not match expected '$expectedZipName'."
           }

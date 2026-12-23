@@ -36,7 +36,7 @@ $cleanBody = [regex]::Replace($bodyText, '(?s)\r?\n*🛡\uFE0F? \[VirusTotal Git
 $vtSection = "`n`n🛡 [VirusTotal GitHub Action](https://github.com/crazy-max/ghaction-virustotal) analysis:`n" + ($links -join "`n")
 $updatedBody = $cleanBody + $vtSection + "`n"
 
-$tempBody = Join-Path ([System.IO.Path]::GetTempPath()) "boobs_vt_notes_$([Guid]::NewGuid().ToString('N')).md"
+$tempBody = Join-Path ([System.IO.Path]::GetTempPath()) "loosebrass_vt_notes_$([Guid]::NewGuid().ToString('N')).md"
 try {
     [System.IO.File]::WriteAllText($tempBody, $updatedBody, [System.Text.UTF8Encoding]::new($false))
     & gh @("release", "edit", $ReleaseTag, "--repo", $Repository, "--notes-file", $tempBody)

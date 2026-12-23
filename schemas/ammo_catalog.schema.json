@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/TerribleTurtle/spt-boobs/main/schemas/ammo_catalog.schema.json",
-  "title": "BOOBS Curated Ammo & Ordnance Catalog Schema (v1)",
-  "description": "Curated baseline catalog for BOOBS v4.0.0+ (catalogVersion 1): box types, EFT caliber aliases, 173 curated boxes with preserved v3.2.1 24-hex item IDs (MongoIDs), and 31 curated ordnance & flares.",
+  "$id": "https://raw.githubusercontent.com/TerribleTurtle/loose-brass/main/schemas/ammo_catalog.schema.json",
+  "title": "Loose Brass Curated Ammo & Ordnance Catalog Schema (v1)",
+  "description": "Curated baseline catalog for Loose Brass v1.0.0+ (catalogVersion 1): box types, EFT caliber aliases, 173 curated boxes (deterministic 24-hex item IDs), and 31 curated ordnance & flares.",
   "type": "object",
   "required": [
     "catalogVersion",
@@ -56,7 +56,7 @@
     "caliberAliases": {
       "type": "object",
       "minProperties": 1,
-      "description": "Maps EFT item _props.Caliber strings to canonical BOOBS caliber names.",
+      "description": "Maps EFT item _props.Caliber strings to canonical Loose Brass caliber names.",
       "propertyNames": {
         "type": "string",
         "pattern": "^Caliber[A-Za-z0-9_.-]+$"
@@ -128,7 +128,7 @@
         "key": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "Canonical BOOBS box key (matches legacy db/mongo_mappings.json key)."
+          "description": "Canonical Loose Brass box key."
         },
         "boxMongoId": {
           "$ref": "#/$defs/mongoId",
@@ -141,7 +141,7 @@
         "caliber": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "Canonical BOOBS caliber pool name."
+          "description": "Canonical Loose Brass caliber pool name."
         },
         "boxType": {
           "type": "string",
@@ -224,7 +224,7 @@
         "key": {
           "type": "string",
           "pattern": "^[A-Za-z0-9_-]+$",
-          "description": "Canonical BOOBS ordnance or flare catalog key."
+          "description": "Canonical Loose Brass ordnance or flare catalog key."
         },
         "itemId": {
           "$ref": "#/$defs/mongoId",
