@@ -1,7 +1,7 @@
 ﻿#Requires -Version 7.0
 <#
 .SYNOPSIS
-    Bumps versions, validates, builds, packages, and optionally publishes BOOBS releases.
+    Bumps versions, validates, builds, packages, and optionally publishes Loose Brass releases.
 .DESCRIPTION
     Supports version bumping (-BumpVersion), local Forge-compliant packaging (-PackageOnly),
     and verified GitHub Release publishing (default, or with -ZipPath / -TagName / -Overwrite):
@@ -9,8 +9,8 @@
     2. Verifies SemVer, Forge Mod::GUID_REGEX, sp-mod.com URL, ModMetadata.Version IL initializer, TagName, bug_report.yml mod-version placeholder, and README/CHANGELOG version + zip parity.
     3. When publishing, verifies a clean git working tree and that HEAD matches origin/main or a pushed tag on origin/main.
     4. Runs Release tests (unless -SkipTests or -ZipPath is passed, warning if SPT_DATA_PATH is unset) and performs a clean Release build.
-    5. Verifies compiled BOOBS.dll PE version metadata and the exact 7-file SPT_Runtime staging allowlist.
-    6. Produces and re-verifies an ordinally sorted deterministic POSIX-path BOOBS-<Version>.zip archive.
+    5. Verifies compiled LooseBrass.dll PE version metadata and the exact 7-file SPT_Runtime staging allowlist.
+    6. Produces and re-verifies an ordinally sorted deterministic POSIX-path LooseBrass-<Version>.zip archive.
     7. When not -PackageOnly, publishes or updates the GitHub Release via gh CLI.
 #>
 param(
@@ -29,15 +29,15 @@ if ([string]::IsNullOrWhiteSpace($repoRoot)) {
     $repoRoot = (Get-Location).ProviderPath
 }
 
-$csprojPath = [System.IO.Path]::Combine($repoRoot, "BOOBS", "BOOBS.csproj")
-$testCsprojPath = [System.IO.Path]::Combine($repoRoot, "BOOBS.Tests", "BOOBS.Tests.csproj")
-$constantsPath = [System.IO.Path]::Combine($repoRoot, "BOOBS", "Core", "BoobsConstants.cs")
-$pluginPath = [System.IO.Path]::Combine($repoRoot, "BOOBS", "BoobsPlugin.cs")
+$csprojPath = [System.IO.Path]::Combine($repoRoot, "LooseBrass", "LooseBrass.csproj")
+$testCsprojPath = [System.IO.Path]::Combine($repoRoot, "LooseBrass.Tests", "LooseBrass.Tests.csproj")
+$constantsPath = [System.IO.Path]::Combine($repoRoot, "LooseBrass", "Core", "LooseBrassConstants.cs")
+$pluginPath = [System.IO.Path]::Combine($repoRoot, "LooseBrass", "LooseBrassPlugin.cs")
 $readmePath = [System.IO.Path]::Combine($repoRoot, "README.md")
 $changelogPath = [System.IO.Path]::Combine($repoRoot, "CHANGELOG.md")
 $bugReportTemplatePath = [System.IO.Path]::Combine($repoRoot, ".github", "ISSUE_TEMPLATE", "bug_report.yml")
 $distRootPath = [System.IO.Path]::Combine($repoRoot, "dist")
-$distModPath = [System.IO.Path]::Combine($distRootPath, "SPT_Runtime", "user", "mods", "BOOBS")
+$distModPath = [System.IO.Path]::Combine($distRootPath, "SPT_Runtime", "user", "mods", "LooseBrass")
 $configJsoncPath = [System.IO.Path]::Combine($repoRoot, "config.jsonc")
 $catalogJsoncPath = [System.IO.Path]::Combine($repoRoot, "data", "ammo_catalog.jsonc")
 $configSchemaPath = [System.IO.Path]::Combine($repoRoot, "schemas", "config.schema.json")
@@ -78,10 +78,10 @@ if (-not [string]::IsNullOrWhiteSpace($BumpVersion)) {
 
     $newVersion = $BumpVersion.Trim()
     if ($newVersion.StartsWith("v", [System.StringComparison]::OrdinalIgnoreCase)) {
-        throw "Pass bare SemVer to -BumpVersion without a leading 'v' (e.g. '4.0.1', not '$newVersion')."
+        throw "Pass bare SemVer to -BumpVersion without a leading 'v' (e.g. '2.0.1', not '$newVersion')."
     }
     if ($newVersion -notmatch $semverPattern) {
-        throw "Invalid SemVer '$newVersion' for -BumpVersion (expected X.Y.Z or X.Y.Z-prerelease, e.g. '4.0.1')."
+        throw "Invalid SemVer '$newVersion' for -BumpVersion (expected X.Y.Z or X.Y.Z-prerelease, e.g. '2.0.1')."
     }
 
     if (-not (Test-Path -LiteralPath $changelogPath)) {
@@ -93,32 +93,32 @@ if (-not [string]::IsNullOrWhiteSpace($BumpVersion)) {
         throw "CHANGELOG.md already contains a section for '## [$newVersion]'. Refusing to duplicate release notes."
     }
 
-    Write-Host "Bumping BOOBS version to $newVersion across all version-bearing files..."
+    Write-Host "Bumping Loose Brass version to $newVersion across all version-bearing files..."
 
-    # 1. BOOBS.csproj (<Version> -> AssemblyVersion, FileVersion, InformationalVersion, zip name, CI tag match)
+    # 1. LooseBrass.csproj (<Version> -> AssemblyVersion, FileVersion, InformationalVersion, zip name, CI tag match)
     Update-VersionedFile `
         -FilePath $csprojPath `
         -Pattern '(<Version>)[^<]+(</Version>)' `
         -Replacement "`${1}$newVersion`${2}" `
         -Description "<Version>"
 
-    # 2. BoobsConstants.cs (ModVersion -> ModMetadata.Version IL for SPT Server, Forge static IL scan & console log)
+    # 2. LooseBrassConstants.cs (ModVersion -> ModMetadata.Version IL for SPT Server, Forge static IL scan & console log)
     Update-VersionedFile `
         -FilePath $constantsPath `
         -Pattern '(public const string ModVersion\s*=\s*")[^"]+(";)' `
         -Replacement "`${1}$newVersion`${2}" `
-        -Description "BoobsConstants.ModVersion"
+        -Description "LooseBrassConstants.ModVersion"
 
     # 3. README.md (download archive name and startup console log examples)
     Update-VersionedFile `
         -FilePath $readmePath `
-        -Pattern 'BOOBS-\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?\.zip' `
-        -Replacement "BOOBS-$newVersion.zip" `
+        -Pattern 'LooseBrass-\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?\.zip' `
+        -Replacement "LooseBrass-$newVersion.zip" `
         -Description "README download archive filename"
     Update-VersionedFile `
         -FilePath $readmePath `
-        -Pattern '\[BOOBS\] Ready v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?' `
-        -Replacement "[BOOBS] Ready v$newVersion" `
+        -Pattern '\[LooseBrass\] Ready v\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?' `
+        -Replacement "[LooseBrass] Ready v$newVersion" `
         -Description "README console banner version" `
         -MinMatches 1
 
@@ -140,8 +140,8 @@ if (-not [string]::IsNullOrWhiteSpace($BumpVersion)) {
         "## [$newVersion]"
         ""
         "> **SPT ``5.0.x`` (``.NET 10``) · Server-Only *(FIKA Host Only)* · Mid-Wipe Safe**"
-        "> Extract ``BOOBS-$newVersion.zip`` into your SPT root folder so the mod sits at ``SPT_Runtime/user/mods/BOOBS/``."
-        "> **On SPT ``4.1.x``?** Download [``v4.0.0``](https://github.com/TerribleTurtle/SPT-BOOBS/releases/tag/v4.0.0). **On SPT ``4.0``?** Stay on Jehree's [``v3.2.1``](https://sp-mod.com/mod/981/balanced-overhaul-of-bullet-spawns-boobs)."
+        "> Extract ``LooseBrass-$newVersion.zip`` into your SPT root folder so the mod sits at ``SPT_Runtime/user/mods/LooseBrass/``."
+        "> **On SPT ``4.1.x``?** Download [``1.0.0``](https://github.com/TerribleTurtle/loose-brass/releases/tag/1.0.0). **On SPT ``4.0``?** Stay on Jehree's [``v3.2.1``](https://sp-mod.com/mod/981/balanced-overhaul-of-bullet-spawns-boobs)."
         ""
         "### Changes"
         "<!-- TODO: Replace this line with accurate release notes for $newVersion before releasing -->"
@@ -152,8 +152,8 @@ if (-not [string]::IsNullOrWhiteSpace($BumpVersion)) {
     [System.IO.File]::WriteAllText($changelogPath, $updatedChangelog, $utf8NoBom)
 
     Write-Host "Updated version to $newVersion in:"
-    Write-Host "  - BOOBS/BOOBS.csproj (<Version>)"
-    Write-Host "  - BOOBS/Core/BoobsConstants.cs (ModVersion / ModMetadata.Version)"
+    Write-Host "  - LooseBrass/LooseBrass.csproj (<Version>)"
+    Write-Host "  - LooseBrass/Core/LooseBrassConstants.cs (ModVersion / ModMetadata.Version)"
     Write-Host "  - README.md (download zip & Ready v$newVersion banner)"
     Write-Host "  - .github/ISSUE_TEMPLATE/bug_report.yml (mod-version placeholder)"
     Write-Host "  - CHANGELOG.md (prepended separate ## [$newVersion] section)"
@@ -278,33 +278,33 @@ if ([string]::IsNullOrWhiteSpace($version)) {
     throw "Could not find <Version> in $csprojPath"
 }
 if ($version -notmatch $semverPattern) {
-    throw "BOOBS.csproj <Version> '$version' is not valid SemVer (expected X.Y.Z or X.Y.Z-prerelease)."
+    throw "LooseBrass.csproj <Version> '$version' is not valid SemVer (expected X.Y.Z or X.Y.Z-prerelease)."
 }
 $coreVersion = $matches[1]
 
 $constantsSource = [System.IO.File]::ReadAllText($constantsPath, [System.Text.Encoding]::UTF8)
 if ($constantsSource -notmatch 'public const string ModVersion\s*=\s*"([^"]+)"') {
-    throw "Could not parse BoobsConstants.ModVersion in '$constantsPath'."
+    throw "Could not parse LooseBrassConstants.ModVersion in '$constantsPath'."
 }
 $constVersion = $matches[1].Trim()
 if ($constVersion -ne $version) {
-    throw "Version mismatch: BOOBS.csproj <Version> is '$version', whereas BoobsConstants.ModVersion is '$constVersion'. Run '.\release.ps1 -BumpVersion $version' to synchronize all version-bearing files."
+    throw "Version mismatch: LooseBrass.csproj <Version> is '$version', whereas LooseBrassConstants.ModVersion is '$constVersion'. Run '.\release.ps1 -BumpVersion $version' to synchronize all version-bearing files."
 }
 
 if ($constantsSource -notmatch 'public const string ModGuid\s*=\s*"([^"]+)"') {
-    throw "Could not parse BoobsConstants.ModGuid in '$constantsPath'."
+    throw "Could not parse LooseBrassConstants.ModGuid in '$constantsPath'."
 }
 $modGuid = $matches[1].Trim()
 if ($modGuid -cnotmatch $forgeGuidPattern) {
-    throw "BoobsConstants.ModGuid '$modGuid' fails Forge Mod::GUID_REGEX ('$forgeGuidPattern')."
+    throw "LooseBrassConstants.ModGuid '$modGuid' fails Forge Mod::GUID_REGEX ('$forgeGuidPattern')."
 }
 
 if ($constantsSource -notmatch 'public const string ModUrl\s*=\s*"([^"]+)"') {
-    throw "Could not parse BoobsConstants.ModUrl in '$constantsPath'."
+    throw "Could not parse LooseBrassConstants.ModUrl in '$constantsPath'."
 }
 $modUrl = $matches[1].Trim()
 if (-not $modUrl.StartsWith("https://sp-mod.com/", [System.StringComparison]::Ordinal)) {
-    throw "BoobsConstants.ModUrl '$modUrl' must target https://sp-mod.com/."
+    throw "LooseBrassConstants.ModUrl '$modUrl' must target https://sp-mod.com/."
 }
 
 $sptMinorLabel = ""
@@ -318,8 +318,8 @@ $releaseTitle = if (-not [string]::IsNullOrWhiteSpace($sptMinorLabel)) {
 }
 
 $pluginSource = [System.IO.File]::ReadAllText($pluginPath, [System.Text.Encoding]::UTF8)
-if ($pluginSource -notmatch 'SemanticVersioning\.Version\s+Version\s*\{[^}]*\}\s*=\s*new\(\s*BoobsConstants\.ModVersion\s*\)') {
-    throw "ModMetadata.Version in '$pluginPath' must initialize directly from BoobsConstants.ModVersion for Forge static IL scanning."
+if ($pluginSource -notmatch 'SemanticVersioning\.Version\s+Version\s*\{[^}]*\}\s*=\s*new\(\s*LooseBrassConstants\.ModVersion\s*\)') {
+    throw "ModMetadata.Version in '$pluginPath' must initialize directly from LooseBrassConstants.ModVersion for Forge static IL scanning."
 }
 
 $releaseTag = if ([string]::IsNullOrWhiteSpace($TagName)) { $version } else { $TagName.Trim() }
@@ -332,23 +332,23 @@ if (-not (Test-Path -LiteralPath $readmePath)) {
     throw "Required README.md not found at '$readmePath'."
 }
 $readmeText = [System.IO.File]::ReadAllText($readmePath, [System.Text.Encoding]::UTF8)
-$bannerMatches = [regex]::Matches($readmeText, '\[BOOBS\] Ready v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)')
+$bannerMatches = [regex]::Matches($readmeText, '\[LooseBrass\] Ready v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)')
 if ($bannerMatches.Count -eq 0) {
-    throw "README.md does not reference '[BOOBS] Ready v$version'."
+    throw "README.md does not reference '[LooseBrass] Ready v$version'."
 }
 foreach ($m in $bannerMatches) {
     if ($m.Groups[1].Value -ne $version) {
-        throw "README.md references stale startup banner '$($m.Value)' (expected '[BOOBS] Ready v$version')."
+        throw "README.md references stale startup banner '$($m.Value)' (expected '[LooseBrass] Ready v$version')."
     }
 }
 
-$readmeZipMatches = [regex]::Matches($readmeText, 'BOOBS-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.zip')
+$readmeZipMatches = [regex]::Matches($readmeText, 'LooseBrass-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.zip')
 if ($readmeZipMatches.Count -eq 0) {
-    throw "README.md does not reference 'BOOBS-$version.zip'."
+    throw "README.md does not reference 'LooseBrass-$version.zip'."
 }
 foreach ($m in $readmeZipMatches) {
     if ($m.Groups[1].Value -ne $version) {
-        throw "README.md references stale archive '$($m.Value)' (expected 'BOOBS-$version.zip')."
+        throw "README.md references stale archive '$($m.Value)' (expected 'LooseBrass-$version.zip')."
     }
 }
 
@@ -400,13 +400,13 @@ $changelogNotesText = $changelogNotes -join "`n"
 if ($changelogNotesText -match '<!--\s*TODO\b') {
     throw "CHANGELOG.md section '## [$version]' still contains a TODO placeholder. Write accurate release notes for $version before packaging or releasing."
 }
-$changelogZipMatches = [regex]::Matches($changelogNotesText, 'BOOBS-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.zip')
+$changelogZipMatches = [regex]::Matches($changelogNotesText, 'LooseBrass-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.zip')
 if ($changelogZipMatches.Count -eq 0) {
-    throw "CHANGELOG.md '## [$version]' section does not reference 'BOOBS-$version.zip'."
+    throw "CHANGELOG.md '## [$version]' section does not reference 'LooseBrass-$version.zip'."
 }
 foreach ($m in $changelogZipMatches) {
     if ($m.Groups[1].Value -ne $version) {
-        throw "CHANGELOG.md '## [$version]' section references stale archive '$($m.Value)' (expected 'BOOBS-$version.zip')."
+        throw "CHANGELOG.md '## [$version]' section references stale archive '$($m.Value)' (expected 'LooseBrass-$version.zip')."
     }
 }
 
@@ -481,16 +481,16 @@ if (-not $PackageOnly) {
 
 $expectedEntries = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
 @(
-    "SPT_Runtime/user/mods/BOOBS/BOOBS.dll",
-    "SPT_Runtime/user/mods/BOOBS/LICENSE.txt",
-    "SPT_Runtime/user/mods/BOOBS/config.jsonc",
-    "SPT_Runtime/user/mods/BOOBS/data/ammo_catalog.jsonc",
-    "SPT_Runtime/user/mods/BOOBS/schemas/config.schema.json",
-    "SPT_Runtime/user/mods/BOOBS/schemas/config.user.schema.json",
-    "SPT_Runtime/user/mods/BOOBS/schemas/ammo_catalog.schema.json"
+    "SPT_Runtime/user/mods/LooseBrass/LooseBrass.dll",
+    "SPT_Runtime/user/mods/LooseBrass/LICENSE.txt",
+    "SPT_Runtime/user/mods/LooseBrass/config.jsonc",
+    "SPT_Runtime/user/mods/LooseBrass/data/ammo_catalog.jsonc",
+    "SPT_Runtime/user/mods/LooseBrass/schemas/config.schema.json",
+    "SPT_Runtime/user/mods/LooseBrass/schemas/config.user.schema.json",
+    "SPT_Runtime/user/mods/LooseBrass/schemas/ammo_catalog.schema.json"
 ) | ForEach-Object { [void]$expectedEntries.Add($_) }
 
-$zipName = "BOOBS-$version.zip"
+$zipName = "LooseBrass-$version.zip"
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 
 if ([string]::IsNullOrWhiteSpace($ZipPath)) {
@@ -507,7 +507,7 @@ if ([string]::IsNullOrWhiteSpace($ZipPath)) {
         Write-Host "Skipping tests (-SkipTests set)."
     }
 
-    Write-Host "Building clean Release staging tree for BOOBS v$version..."
+    Write-Host "Building clean Release staging tree for Loose Brass v$version..."
     if (Test-Path -LiteralPath $distRootPath) {
         Remove-Item -LiteralPath $distRootPath -Recurse -Force
     }
@@ -563,7 +563,7 @@ if ([string]::IsNullOrWhiteSpace($ZipPath)) {
         [System.StringComparer]::Ordinal.Compare($a.EntryName, $b.EntryName)
     })
 
-    $builtDllPath = [System.IO.Path]::Combine($distModPath, "BOOBS.dll")
+    $builtDllPath = [System.IO.Path]::Combine($distModPath, "LooseBrass.dll")
     $builtAsmVersion = [System.Reflection.AssemblyName]::GetAssemblyName($builtDllPath).Version
     if ($null -eq $builtAsmVersion -or "$($builtAsmVersion.Major).$($builtAsmVersion.Minor).$($builtAsmVersion.Build)" -ne $coreVersion) {
         throw "Built DLL AssemblyVersion '$builtAsmVersion' does not match project version '$version' (core '$coreVersion')."
@@ -642,8 +642,8 @@ try {
         if ($entry.FullName.Contains('\')) {
             throw "Zip verification failed: backslash found in archive entry '$($entry.FullName)'."
         }
-        if (-not $entry.FullName.StartsWith("SPT_Runtime/user/mods/BOOBS/", [System.StringComparison]::Ordinal)) {
-            throw "Zip verification failed: entry '$($entry.FullName)' is outside 'SPT_Runtime/user/mods/BOOBS/'."
+        if (-not $entry.FullName.StartsWith("SPT_Runtime/user/mods/LooseBrass/", [System.StringComparison]::Ordinal)) {
+            throw "Zip verification failed: entry '$($entry.FullName)' is outside 'SPT_Runtime/user/mods/LooseBrass/'."
         }
         if (-not $expectedEntries.Contains($entry.FullName)) {
             throw "Zip verification failed: unexpected archive entry '$($entry.FullName)'."
@@ -704,7 +704,7 @@ if (-not [string]::IsNullOrWhiteSpace($env:GITHUB_REPOSITORY)) {
 }
 
 $tempDir = if (-not [string]::IsNullOrWhiteSpace($env:TEMP)) { $env:TEMP } else { [System.IO.Path]::GetTempPath() }
-$notesFile = [System.IO.Path]::Combine($tempDir, "BOOBS_release_notes_${version}_$([Guid]::NewGuid().ToString('N')).md")
+$notesFile = [System.IO.Path]::Combine($tempDir, "LooseBrass_release_notes_${version}_$([Guid]::NewGuid().ToString('N')).md")
 
 try {
     [System.IO.File]::WriteAllText($notesFile, ($changelogNotes -join "`n") + "`n", $utf8NoBom)

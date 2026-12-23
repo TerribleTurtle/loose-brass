@@ -1,0 +1,70 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <RootNamespace>LooseBrass</RootNamespace>
+    <OutputType>Library</OutputType>
+    <Version>2.0.0</Version>
+    <Authors>TerribleTurtle, Jehree</Authors>
+    <Copyright>Copyright (c) 2025 Jehree; Copyright (c) 2026 TerribleTurtle</Copyright>
+    <OutputPath Condition="'$(Configuration)' == 'Release'">..\dist\SPT_Runtime\user\mods\LooseBrass\</OutputPath>
+    <OutputPath Condition="'$(Configuration)' != 'Release'">bin\$(Configuration)\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+    <AddRazorSupportForMvc>false</AddRazorSupportForMvc>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+    <DebugSymbols Condition="'$(Configuration)' == 'Release'">false</DebugSymbols>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="SPTushonka.Common" Version="$(SptPackageVersion)">
+      <PrivateAssets>all</PrivateAssets>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+    <PackageReference Include="SPTushonka.DI" Version="$(SptPackageVersion)">
+      <PrivateAssets>all</PrivateAssets>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+    <PackageReference Include="SPTushonka.Reflection" Version="$(SptPackageVersion)">
+      <PrivateAssets>all</PrivateAssets>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+    <PackageReference Include="SPTushonka.Server.Core" Version="$(SptPackageVersion)">
+      <PrivateAssets>all</PrivateAssets>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+    <PackageReference Include="SPTushonka.Server.Web" Version="$(SptPackageVersion)">
+      <PrivateAssets>all</PrivateAssets>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+    <!-- Override vulnerable transitive Microsoft.Extensions.Validation 10.0.1 from SPTushonka.Server.Web (GHSA-rqwp-67g9-2w53) -->
+    <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16">
+      <PrivateAssets>all</PrivateAssets>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="LooseBrass.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="..\config.jsonc" LogicalName="LooseBrass.default_config.jsonc" />
+    <EmbeddedResource Include="..\data\ammo_catalog.jsonc" LogicalName="LooseBrass.default_ammo_catalog.jsonc" />
+    <None Include="..\config.jsonc">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\LICENSE.txt">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\data\ammo_catalog.jsonc">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>data\ammo_catalog.jsonc</Link>
+    </None>
+    <None Include="..\schemas\*.schema.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <Link>schemas\%(Filename)%(Extension)</Link>
+    </None>
+  </ItemGroup>
+
+</Project>
