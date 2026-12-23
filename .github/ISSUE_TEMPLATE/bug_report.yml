@@ -1,12 +1,12 @@
 name: Bug Report
-description: Report a bug, unexpected ammo spawn behavior, or mod conflict in BOOBS.
+description: Report a bug, unexpected ammo spawn behavior, or mod conflict in Loose Brass.
 title: "[Bug]: "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Include your SPT version, active preset, and any `[BOOBS]` lines from your server console so we can reproduce the problem.
+        Include your SPT version, active preset, and any `[LooseBrass]` lines from your server console so we can reproduce the problem.
 
   - type: input
     id: spt-version
@@ -20,8 +20,8 @@ body:
   - type: input
     id: mod-version
     attributes:
-      label: BOOBS Version
-      placeholder: "5.1.0"
+      label: Loose Brass Version
+      placeholder: "2.0.0"
     validations:
       required: true
 
@@ -42,7 +42,7 @@ body:
     id: mode
     attributes:
       label: Play Mode
-      description: BOOBS installs on the SPT server only.
+      description: Loose Brass installs on the SPT server only.
       options:
         - Solo SPT
         - FIKA Co-op (Player-Hosted Raid)
@@ -63,7 +63,7 @@ body:
     id: logs
     attributes:
       label: Server Console Log & Edited Config (Optional)
-      description: Paste any `[BOOBS]` lines from your server console (or `SPT_Runtime/user/logs/spt/spt*.log`) and any edited `config.jsonc` or `config.user.jsonc` settings.
+      description: Paste any `[LooseBrass]` lines from your server console (or `SPT_Runtime/user/logs/spt/spt*.log`) and any edited `config.jsonc` or `config.user.jsonc` settings.
       render: text
     validations:
       required: false

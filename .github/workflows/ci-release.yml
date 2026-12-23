@@ -102,15 +102,15 @@ jobs:
               ./release.ps1 -PackageOnly
           }
 
-          [xml]$project = Get-Content -LiteralPath "./BOOBS/BOOBS.csproj" -Raw -Encoding UTF8
+          [xml]$project = Get-Content -LiteralPath "./LooseBrass/LooseBrass.csproj" -Raw -Encoding UTF8
           $version = $project.SelectSingleNode("/Project/PropertyGroup/Version").InnerText.Trim()
-          $zipName = "BOOBS-$version.zip"
+          $zipName = "LooseBrass-$version.zip"
 
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "zip_name=$zipName" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
           if (-not $isReleaseTrigger) {
-              Remove-Item -Path "BOOBS-*.zip" -Force
+              Remove-Item -Path "LooseBrass-*.zip" -Force
           }
 
       - name: Upload Verified Release Package
@@ -181,7 +181,7 @@ jobs:
               throw "gh api repos/$Repository/releases/tags/$encodedTag failed (exit $exitCode): $($output.Trim())"
           }
 
-          $csprojPath = "./BOOBS/BOOBS.csproj"
+          $csprojPath = "./LooseBrass/LooseBrass.csproj"
           [xml]$project = Get-Content -LiteralPath $csprojPath -Raw -Encoding UTF8
           $versionNode = $project.SelectSingleNode("/Project/PropertyGroup/Version")
           $version = if ($null -ne $versionNode) { $versionNode.InnerText.Trim() } else { "" }
@@ -199,7 +199,7 @@ jobs:
               $releaseTag = $version
           }
 
-          $expectedZipName = "BOOBS-$version.zip"
+          $expectedZipName = "LooseBrass-$version.zip"
           if ($env:ZIP_NAME -cne $expectedZipName) {
               throw "Artifact zip name '$($env:ZIP_NAME)' does not match expected '$expectedZipName'."
           }
